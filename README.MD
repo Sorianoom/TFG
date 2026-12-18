@@ -1,4 +1,34 @@
-# TFG - Análisis explicativo de tráfico NetFlow con LLMs
+# Explanatory analysis of NetFlow traffic anomalies with LLMs
+
+**Bachelor's thesis in Computer Engineering · University of Granada (2026)** · [English](#english) · [Español](#espanol)
+
+<a name="english"></a>
+
+> **TL;DR.** Can large language models help a security analyst *understand* network attacks, not just flag them? This project uses LLMs to read real NetFlow traffic from an ISP (the public **UGR'16** dataset), turn what they see into explicit behavioural hypotheses, and then validates those hypotheses with **deterministic Python detectors** that explain *why* each connection is marked as an attack.
+
+<p align="center">
+  <img src="Docs/img/web-home.png" alt="Web explorer home: the six attack families as an interactive map" width="49%">
+  <img src="Docs/img/web-attack-dos.png" alt="Attack page: schematic pattern, plain-language explanation and the features the detector looks at" width="49%">
+</p>
+
+**What I did**
+
+- Cleaned and prepared a large subset of UGR'16 (the full dataset is ~80 GB) and extracted attack windows and normal-traffic baselines.
+- Used LLMs (NotebookLM, partly automated with `notebooklm-py`) to analyse each attack and propose structural hypotheses, and formalised them into a **synthetic behaviour model** based on where the automation lives.
+- Implemented **contextual heuristic classifiers** in Python (final version: v5, three passes: local context, global context per window and global aggregation per source) and validated them programmatically on real windows, with a classic ML baseline as a reference.
+- Built a **web explorer** (FastAPI + React + Vite) to browse the attacks, simulate synthetic windows and run the classifier, with an optional AI mode for questions.
+
+**Attack families:** distributed TCP flood (DoS), UDP low-entropy scan, multivector botnet (Neris), single-source and distributed vertical scans, and low-and-slow SSH horizontal scan.
+
+**Takeaway:** the approach works best on structured, low-entropy patterns such as scans; distributed or low-and-slow attacks need more context and are interpreted with care. The final results are in the thesis report (PDF, delivered separately).
+
+**Run the web explorer:** see [`web/GUIA_LANZAR_WEB.md`](web/GUIA_LANZAR_WEB.md) (it works without any AI service in "AI OFF" mode).
+
+---
+
+<a name="espanol"></a>
+
+## 🇪🇸 Español
 
 ## Descripción
 
