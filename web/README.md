@@ -24,7 +24,7 @@ Es una web **estática** (GitHub Pages): no hay servidor, no hay claves y no se 
 - **Botón «Preguntar»:** responde con los fragmentos más relevantes de los análisis hechos con
   NotebookLM para cada ataque (`Docs/NotebookLLM/`), indicando el documento de origen. Es una
   búsqueda local, no IA en vivo: NotebookLM no tiene una API pública que pueda usar una web estática.
-- Se publica sola con `.github/workflows/pages.yml` en cada push a `main` que toque la web.
+- Se publica sola con `.github/workflows/pages.yml` en cada push a `master` que toque la web.
 
 ## En local
 

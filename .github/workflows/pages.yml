@@ -2,7 +2,7 @@ name: Web en GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths: ["web/**", "scripts/02_attack_analysis/**", "Docs/NotebookLLM/**", "data/pruebas/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
