@@ -472,3 +472,11 @@ Por tanto, el flujo metodológico defendido es:
 ```text
 Datos NetFlow → Ventanas temporales → LLM → Hipótesis → Código Python → Validación → Documentación
 ```
+
+## Licencia / License
+
+El código y los datos de análisis, bajo [MIT](LICENSE). El texto y las figuras de la memoria
+(`Memoria/`) son © 2026 Mario Soriano Morón; la plantilla LaTeX es de la Universidad de Granada.
+
+Code and analysis data under [MIT](LICENSE). The thesis text and figures in `Memoria/` are
+© 2026 Mario Soriano Morón; the LaTeX template belongs to the University of Granada.
