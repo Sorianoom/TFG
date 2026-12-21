@@ -26,7 +26,9 @@ jobs:
           cache: npm
           cache-dependency-path: web/frontend/package-lock.json
       - name: Comprobar la capa Python de la web
-        run: cd web/backend && python3 -c "import json, web_api; r = json.loads(web_api.call('simulate', json.dumps({'attack_id': 'scan11', 'attack_flows': 20}))); assert r['ok'], r"
+        working-directory: web/backend
+        run: |
+          python3 -c "import json, web_api; r = json.loads(web_api.call('simulate', json.dumps(dict(attack_id='scan11', attack_flows=20)))); assert r['ok'], r"
       - name: Compilar
         working-directory: web/frontend
         env:
