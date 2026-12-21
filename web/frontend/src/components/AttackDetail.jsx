@@ -166,13 +166,13 @@ export default function AttackDetail({ attack }) {
         <section className="detail-block">
           <h2>¿Qué papel tiene NotebookLM en este ataque?</h2>
           <p>
-            Este ataque tiene <strong>su propio cuaderno de NotebookLM</strong>: un modelo de lenguaje al
-            que se le ha dado la documentación y los resúmenes de <strong>{attack.nombre}</strong>. Cuando
-            activas el <strong>modo IA ON</strong>:
+            Este ataque se analizó con <strong>su propio cuaderno de NotebookLM</strong>: un modelo de lenguaje
+            al que se le dio la documentación y las ventanas de tráfico de <strong>{attack.nombre}</strong>.
+            De ese análisis salen:
           </p>
           <ul>
-            <li>El <strong>chat</strong> (abajo a la derecha) responde tus preguntas consultando ese cuaderno.</li>
-            <li>El <strong>simulador</strong> le pide a ese cuaderno el patrón y unos rangos realistas; el backend genera las filas manteniendo la forma del ataque.</li>
+            <li>Las <strong>respuestas del botón «Preguntar»</strong> (abajo a la derecha): fragmentos del análisis, con el documento de origen.</li>
+            <li>La <strong>plantilla del simulador</strong>: el patrón y unos rangos realistas; el generador crea las filas manteniendo la forma del ataque.</li>
           </ul>
           <p className="muted small">
             NotebookLM <strong>no decide la detección</strong> ni inventa datos libremente: aporta

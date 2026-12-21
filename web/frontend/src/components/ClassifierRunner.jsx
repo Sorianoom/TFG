@@ -1,5 +1,12 @@
-import { useEffect, useState } from "react";
-import { API_BASE } from "../config";
+import { useEffect, useRef, useState } from "react";
+import { ATTACKS, py, pythonWarm, takeHandoff } from "../api";
+import sampleScan11 from "../../../../data/pruebas/muestra_scan11_sintetica.csv?raw";
+import sampleUdp from "../../../../data/pruebas/muestra_udpscan_sintetica.csv?raw";
+
+const SAMPLES = [
+  { name: "muestra_scan11_sintetica.csv", label: "Escaneo vertical (scan11)", csv: sampleScan11 },
+  { name: "muestra_udpscan_sintetica.csv", label: "Escaneo UDP", csv: sampleUdp },
+];
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -22,14 +29,30 @@ export default function ClassifierRunner() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const box = useRef(null);
+  const [fromSim, setFromSim] = useState(null); // ataque de la ventana que vino del simulador
+
   useEffect(() => {
-    fetch(`${API_BASE}/api/classifier/expected-columns`)
-      .then((r) => r.json())
-      .then(setExpected)
-      .catch(() => setExpected(null));
+    py("expected_columns", {}).then(setExpected).catch(() => setExpected(null));
+    const h = takeHandoff();
+    if (h) {
+      pick(h.name, h.csv, true, ATTACKS.ataques.find((a) => a.id === h.attackId) || null);
+      setTimeout(() => box.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function pick(name, text, autorun, simAttack = null) {
+    setFromSim(simAttack);
+    setError(null);
+    setResult(null);
+    setFile({ name });
+    setCsvText(text);
+    if (autorun) run(text, name);
+  }
+
   function onFile(e) {
+    setFromSim(null);
     const f = e.target.files?.[0];
     setError(null);
     setResult(null);
@@ -46,25 +69,15 @@ export default function ClassifierRunner() {
     reader.readAsText(f);
   }
 
-  async function run() {
-    if (!csvText) return;
+  async function run(text = csvText, name = file?.name) {
+    if (!text) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/classifier/run`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: file?.name || "ventana.csv", csv_text: csvText }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setResult(null);
-        setError({ message: typeof data.detail === "string" ? data.detail : "Error al clasificar." });
-      } else {
-        setResult(data);
-      }
-    } catch {
-      setError({ message: `No se pudo conectar con el backend (${API_BASE}).` });
+      setResult(await py("classify", { csv_text: text }));
+    } catch (e) {
+      setResult(null);
+      setError({ message: e.message });
     } finally {
       setLoading(false);
     }
@@ -74,11 +87,12 @@ export default function ClassifierRunner() {
   const hasLabels = !!result?.rows?.some((r) => r.true_label !== null && r.true_label !== undefined);
 
   return (
-    <section className="csec" id="clasificador">
+    <section className="csec" id="clasificador" ref={box}>
       <h2 className="csec-title">Probar el clasificador v5</h2>
       <p className="csec-lead">
-        Sube una <strong>ventana CSV pequeña</strong> (máximo 5 MB). La web ejecuta una versión segura del
-        clasificador v5 para etiquetar cada traza (cada conexión de red) como <strong>ataque</strong> o
+        Sube una <strong>ventana CSV pequeña</strong> (máximo 5 MB) o prueba con una muestra. El código real
+        del clasificador v5 se ejecuta <strong>en tu navegador</strong> (Python con Pyodide): el CSV no sale de tu
+        equipo. Etiqueta cada traza (cada conexión de red) como <strong>ataque</strong> o
         <strong> tráfico normal</strong>, y explica por qué lo marca así.
       </p>
 
@@ -87,9 +101,15 @@ export default function ClassifierRunner() {
           <input type="file" accept=".csv,text/csv" onChange={onFile} />
           <span>{file ? file.name : "Elegir CSV…"}</span>
         </label>
-        <button className="clf-go" onClick={run} disabled={!csvText || loading}>
-          {loading ? "Analizando…" : "Ejecutar clasificador"}
+        <button className="clf-go" onClick={() => run()} disabled={!csvText || loading}>
+          {loading ? (pythonWarm() ? "Analizando…" : "Cargando Python…") : "Ejecutar clasificador"}
         </button>
+      </div>
+      <div className="clf-samples">
+        <span className="muted small">o prueba con una muestra:</span>
+        {SAMPLES.map((m) => (
+          <button key={m.name} className="sim-chip" onClick={() => pick(m.name, m.csv, true)} disabled={loading}>{m.label}</button>
+        ))}
       </div>
 
       <details className="help-box">
@@ -126,6 +146,14 @@ export default function ClassifierRunner() {
             <div className="clf-card v5"><strong>{fmtPct(s.accuracy) || "—"}</strong><span>acierto</span></div>
           </div>
           <p className={`clf-note ${s.accuracy === null ? "warn" : ""}`}>{s.accuracy_note}</p>
+          {fromSim && (
+            <p className={`clf-note ${s.predicted_attack === 0 ? "warn" : ""}`}>
+              Ventana simulada de <strong>{fromSim.nombre}</strong>.{" "}
+              {s.predicted_attack === 0
+                ? <>El clasificador no la marca como ataque: es una de sus limitaciones conocidas. {fromSim.limitaciones}</>
+                : <>El clasificador reconoce el patrón en {s.predicted_attack} de {s.total_rows} filas.</>}
+            </p>
+          )}
 
           <div className="table-wrap">
             <table className="data-table">

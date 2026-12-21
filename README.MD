@@ -2,6 +2,8 @@
 
 **Bachelor's thesis in Computer Engineering · University of Granada (2026)** · [English](#english) · [Español](#espanol)
 
+**▶ [Open the interactive web](https://sorianoom.github.io/TFG/)**: explore the six attacks, generate synthetic windows and run the v5 classifier, all in your browser.
+
 <a name="english"></a>
 
 > **TL;DR.** Can large language models help a security analyst *understand* network attacks, not just flag them? This project uses LLMs to read real NetFlow traffic from an ISP (the public **UGR'16** dataset), turn what they see into explicit behavioural hypotheses, and then validates those hypotheses with **deterministic Python detectors** that explain *why* each connection is marked as an attack.
@@ -22,7 +24,7 @@
 
 **Takeaway:** the approach works best on structured, low-entropy patterns such as scans; distributed or low-and-slow attacks need more context and are interpreted with care. The final results are in the thesis report (PDF, delivered separately).
 
-**Run the web explorer:** see [`web/GUIA_LANZAR_WEB.md`](web/GUIA_LANZAR_WEB.md) (it works without any AI service in "AI OFF" mode).
+**Web explorer:** live at **https://sorianoom.github.io/TFG/**. It is a static site: the real Python simulator and v5 classifier run in the browser with Pyodide, and the "Ask" button answers with excerpts from the NotebookLM analyses of each attack. Details in [`web/README.md`](web/README.md).
 
 ---
 
@@ -54,7 +56,7 @@ La memoria del TFG se entrega aparte como documento PDF. Este repositorio contie
 
 * **Scripts de análisis** (`scripts/02_attack_analysis/`): preparación, extracción de ventanas y los clasificadores contextuales por traza. La versión final documentada en la memoria es la **v5 integrada** (tres pases: contexto local, contexto global por ventana y agregación global por origen para el escaneo SSH).
 * **Línea base de Machine Learning** (`scripts/03_ml_baselines/`): comparación con modelos clásicos, usada solo como referencia.
-* **Aplicación web interactiva** (`web/`): backend (FastAPI) y frontend (React + Vite) para explorar los ataques, simular ventanas y probar el clasificador. Las instrucciones de lanzamiento están en `web/GUIA_LANZAR_WEB.md`.
+* **Aplicación web interactiva** (`web/`), publicada en **https://sorianoom.github.io/TFG/**: explora los ataques, simula ventanas y prueba el clasificador v5. Es estática: el código Python real se ejecuta en el navegador (Pyodide). Detalles en `web/README.md`.
 * **Resultados derivados ligeros** (`data/attack_analysis/*summary*.csv` y resúmenes del baseline): respaldan las tablas de la memoria.
 * **Muestra de datos sintética** (`data/pruebas/muestra_*_sintetica.csv`): ventanas pequeñas en el formato CSV de trazas NetFlow descrito en la memoria, con IPs privadas o de documentación, para probar el formato, el clasificador y la web.
 

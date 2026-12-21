@@ -1,4 +1,8 @@
-# Guía rápida para lanzar la web del TFG
+# Guía rápida para lanzar la web del TFG (versión con servidor)
+
+> La web pública está en **https://sorianoom.github.io/TFG/** y no necesita nada de esto: es estática
+> y ejecuta el simulador y el clasificador en el navegador (ver [`README.md`](README.md)). Esta guía es
+> solo para la versión con servidor, que añade el chat en vivo con NotebookLM usando tu propia sesión.
 
 ## 1. Objetivo
 

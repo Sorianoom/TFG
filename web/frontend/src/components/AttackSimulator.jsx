@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { API_BASE } from "../config";
-import { useAiMode } from "../aiMode";
+import { py, pythonWarm, sendToClassifier } from "../api";
 
 const FLOW_OPTIONS = [20, 50, 100];
 const SECTION_LABEL = {
@@ -10,50 +9,36 @@ const SECTION_LABEL = {
 };
 
 export default function AttackSimulator({ attack }) {
-  const [mode] = useAiMode();
   const [attackFlows, setAttackFlows] = useState(50);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  async function generate(forceOffline) {
-    const useMode = forceOffline ? "offline" : (mode === "on" ? "notebooklm" : "offline");
+  async function generate() {
     setLoading(true);
     setError(null);
     try {
-      const body = {
-        attack_id: attack.id,
-        attack_flows: attackFlows,
-        include_context_background: true,
-        mode: useMode,
-      };
-      const res = await fetch(`${API_BASE}/api/simulator/generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setResult(null);
-        setError(typeof data.detail === "object" ? data.detail : { message: String(data.detail || "Error") });
-      } else {
-        setResult(data);
-      }
-    } catch {
-      setError({ message: `No se pudo conectar con el backend (${API_BASE}).` });
+      setResult(await py("simulate", { attack_id: attack.id, attack_flows: attackFlows, include_context_background: true }));
+    } catch (e) {
+      setResult(null);
+      setError({ message: e.message });
     } finally {
       setLoading(false);
     }
   }
 
+  function toCsv() {
+    const cols = result.columns;
+    return [cols.join(","), ...result.rows.map((r) => cols.map((c) => r[c]).join(","))].join("\n");
+  }
+
   function downloadCsv() {
     if (!result) return;
-    const cols = result.columns;
-    const csv = [cols.join(","), ...result.rows.map((r) => cols.map((c) => r[c]).join(","))].join("\n");
+    const csv = toCsv();
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ventana_${result.attack_id}_${result.mode_used}.csv`;
+    a.download = `ventana_${result.attack_id}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -66,7 +51,6 @@ export default function AttackSimulator({ attack }) {
         <strong> 5 conexiones normales antes</strong>, las <strong>trazas del ataque</strong> en medio y
         <strong> 5 conexiones normales después</strong>. Así se ve el patrón del ataque rodeado de tráfico
         corriente, como aparecería en una captura real.
-        Modo IA actual: <strong>{mode === "on" ? "ON (cuaderno NotebookLM del ataque)" : "OFF (plantilla local)"}</strong>.
       </p>
       <p className="sim-howto muted small">
         <strong>Esto no es un dataset sintético fijo.</strong> Es un <strong>generador de ventanas
@@ -75,10 +59,9 @@ export default function AttackSimulator({ attack }) {
         el patrón <strong>no depende de una IP concreta, sino del comportamiento</strong>.
       </p>
       <p className="sim-howto muted small">
-        <strong>IA OFF</strong> usa una plantilla local de la web. <strong>IA ON</strong> consulta el
-        cuaderno de NotebookLM de este ataque. En ambos casos:
-        <em> NotebookLM no genera libremente el CSV: propone el patrón y unos rangos aproximados, y el
-        backend genera las filas y comprueba que el ataque mantenga su forma correcta.</em>
+        Las plantillas salen del análisis de cada ataque hecho con NotebookLM: el modelo propuso el patrón y
+        unos rangos, y el generador (Python, ejecutándose en tu navegador) crea las filas y comprueba que el
+        ataque mantiene su forma.
       </p>
 
       <div className="sim-controls">
@@ -90,8 +73,8 @@ export default function AttackSimulator({ attack }) {
             onClick={() => setAttackFlows(n)}
           >{n}</button>
         ))}
-        <button className="sim-go" onClick={() => generate(false)} disabled={loading}>
-          {loading ? "Generando…" : "Generar ventana sintética"}
+        <button className="sim-go" onClick={generate} disabled={loading}>
+          {loading ? (pythonWarm() ? "Generando…" : "Cargando Python…") : "Generar ventana sintética"}
         </button>
       </div>
 
@@ -100,18 +83,14 @@ export default function AttackSimulator({ attack }) {
           <strong>{error.message}</strong>
           {error.reason && <div className="muted small">{error.reason}</div>}
           {error.suggestion && <div className="muted small">{error.suggestion}</div>}
-          {error.fallback_mode === "offline" && (
-            <button className="sim-fallback" onClick={() => generate(true)}>Generar en IA OFF</button>
-          )}
         </div>
       )}
 
       {result && (
         <div className="sim-result">
           <div className="sim-meta">
-            <span className={`sim-badge ${result.mode_used === "notebooklm" ? "ia" : ""}`}>
-              {result.mode_used === "notebooklm" ? "IA ON · cuaderno NotebookLM" : "IA OFF · plantilla local"}
-            </span>
+            <span className="sim-badge">Plantilla del análisis · generada en tu navegador</span>
+            <button className="sim-download" onClick={() => sendToClassifier(`ventana_${result.attack_id}.csv`, toCsv(), result.attack_id)}>▶ Probarla en el clasificador</button>
             <button className="sim-download" onClick={downloadCsv}>⬇ Descargar CSV ({result.summary.total_rows})</button>
           </div>
 

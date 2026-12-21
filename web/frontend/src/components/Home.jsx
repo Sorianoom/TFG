@@ -28,7 +28,7 @@ export default function Home({ attacks }) {
             <h2 className="csec-title">Qué puedes hacer aquí</h2>
             <ul className="intro-list">
               <li><strong>Explorar cada ataque</strong> y ver, paso a paso, cómo lo detecta el sistema.</li>
-              <li><strong>Generar ventanas de ejemplo</strong> (con IA OFF o IA ON) para visualizar el patrón de cada ataque.</li>
+              <li><strong>Generar ventanas de ejemplo</strong> para visualizar el patrón de cada ataque y pasarlas al clasificador.</li>
               <li><strong>Subir un CSV pequeño</strong> y ejecutar el clasificador v5 para que etiquete cada conexión.</li>
             </ul>
             <details className="glossary">
@@ -163,28 +163,27 @@ export default function Home({ attacks }) {
           </div>
         </section>
 
-        {/* Modo IA OFF / ON */}
+        {/* Cómo funciona esta web */}
         <section className="csec">
-          <h2 className="csec-title">Modo IA: OFF y ON</h2>
+          <h2 className="csec-title">Cómo funciona esta web</h2>
           <p className="csec-lead">
-            El interruptor de arriba a la derecha cambia cómo responde la web. Tu elección se recuerda en
-            el navegador.
+            Es una web estática: no hay servidor ni se envía nada a ningún sitio.
           </p>
           <div className="ia-modes">
             <div className="ia-mode-card">
-              <h3>IA OFF <span className="muted">· por defecto</span></h3>
+              <h3>Python en tu navegador</h3>
               <ul>
-                <li>Rápido y local.</li>
-                <li>No usa NotebookLM.</li>
-                <li>Responde con plantillas y textos propios de la web.</li>
+                <li>El simulador y el clasificador v5 son el código Python real del repositorio.</li>
+                <li>Se ejecutan en tu navegador con Pyodide; la primera vez tarda unos segundos en cargar.</li>
+                <li>Los CSV que subes no salen de tu equipo.</li>
               </ul>
             </div>
             <div className="ia-mode-card on">
-              <h3>IA ON</h3>
+              <h3>Lo que aportó NotebookLM</h3>
               <ul>
-                <li>Consulta los cuadernos de NotebookLM (uno por ataque).</li>
-                <li>Aporta el conocimiento acumulado en cada cuaderno.</li>
-                <li>Puede tardar unos segundos; si falla, se puede seguir en IA OFF.</li>
+                <li>Cada ataque se analizó con su propio cuaderno de NotebookLM.</li>
+                <li>El botón «Preguntar» responde con fragmentos de esos análisis y dice de qué documento salen.</li>
+                <li>No hay IA en vivo: NotebookLM no tiene una API pública que se pueda usar desde una web así.</li>
               </ul>
             </div>
           </div>

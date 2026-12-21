@@ -506,3 +506,11 @@ code { background: rgba(110,118,129,0.16); padding: 1px 5px; border-radius: 4px;
   .bubble { animation: none; }
   .scroll-hint { position: static; transform: none; display: inline-block; margin-top: 20px; }
 }
+
+/* Web estática (GitHub Pages) */
+.top-link { font-size: 0.82rem; color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; }
+.top-link:hover { color: var(--text); border-color: var(--accent); }
+.clf-samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.fchat-suggest { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchat-suggest button { background: var(--bg-3); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; }
+.fchat-suggest button:hover { border-color: var(--accent); }
